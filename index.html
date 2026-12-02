@@ -279,7 +279,7 @@ function render(){
   h+='<section class="card"><h2>Punto de equilibrio</h2><div class="pe"><div class="track"><div class="fill'+(cob>=1?' ok':'')+'" style="width:'+w+'%"></div><div class="mark" style="left:'+(100/1.5)+'%"></div></div>'+
     (emp?'<p>Para cubrir los costos este mes BZ necesita vender <b>'+money(A.pe)+'</b> (unos <b>'+money(A.peDia)+'</b> por día abierto). Llevás '+money(c.ing)+' ('+pct(cob)+'). Cálculo: costos fijos '+money(A.fijosMes)+' ÷ margen de contribución '+pct(A.mc)+' ('+esc(A.varPctFuente)+').</p>'
         :'<p>Para cubrir tus gastos fijos necesitás ganar <b>'+money(A.pe)+'</b> por mes. Este mes entraron '+money(c.ing)+' ('+pct(cob)+').</p>')+
-    (emp&&c.ped?'<p>Pedidos web del mes: '+c.pedidos+' pedidos por '+money(c.ped.total)+' · cobrados '+money(c.ped.cobrado)+(c.pendiente?' · <b>pendientes '+money(c.pendiente)+'</b>':'')+'.</p>':'')+
+    (emp&&c.ped?'<p>Pedidos web del mes (cotizador, librería y apuntes UTN): '+c.pedidos+' pedidos por '+money(c.ped.total)+' · cobrados '+money(c.ped.cobrado)+(c.pendiente?' · <b>pendientes '+money(c.pendiente)+'</b>':'')+'.</p>':'')+
     '</div></section>';
   // Salud y consejos
   var H=health(D,A);
@@ -457,8 +457,8 @@ function charts(D,A){
   if(ks.length) S.charts.push(new Chart($('#ch2'),{type:'doughnut',data:{labels:ks,datasets:[{data:ks.map(function(k){return Math.round(pc[k])}),backgroundColor:pal,borderWidth:2,borderColor:'#fff'}]},
     options:{maintainAspectRatio:false,cutout:'58%',plugins:{legend:{position:'right',labels:{boxWidth:12}},tooltip:{callbacks:{label:function(c){return c.label+': '+money(c.raw)}}}}}}));
   else $('#ch2').parentNode.innerHTML='<p class="empty">Sin gastos cargados este mes.</p>';
-  var p=A.cur.ped; if(p&&$('#ch3')) S.charts.push(new Chart($('#ch3'),{type:'bar',data:{labels:['Impresión','Anillado','Abrochado','Cortado','Envío'],
-    datasets:[{data:[p.impresion,p.anillado,p.abrochado,p.cortado,p.envio].map(Math.round),backgroundColor:'#3F51C9',borderRadius:4}]},
+  var p=A.cur.ped; if(p&&$('#ch3')) S.charts.push(new Chart($('#ch3'),{type:'bar',data:{labels:['Impresión','Anillado','Abrochado','Cortado','Librería online','Apuntes UTN','Envío'],
+    datasets:[{data:[p.impresion,p.anillado,p.abrochado,p.cortado,p.libreria||0,p.utn||0,p.envio].map(Math.round),backgroundColor:'#3F51C9',borderRadius:4}]},
     options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return money(c.raw)}}}},scales:{x:{ticks:{callback:fmt}},y:{grid:{display:false}}}}}));
 }
 
