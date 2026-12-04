@@ -281,6 +281,7 @@ function render(){
         :'<p>Para cubrir tus gastos fijos necesitás ganar <b>'+money(A.pe)+'</b> por mes. Este mes entraron '+money(c.ing)+' ('+pct(cob)+').</p>')+
     (emp&&c.ped?'<p>Pedidos web del mes (cotizador, librería y apuntes UTN): '+c.pedidos+' pedidos por '+money(c.ped.total)+' · cobrados '+money(c.ped.cobrado)+(c.pendiente?' · <b>pendientes '+money(c.pendiente)+'</b>':'')+'.</p>':'')+
     '</div></section>';
+  if(emp) h+='<section class="card" id="sinPagar"></section>';
   // Salud y consejos
   var H=health(D,A);
   h+='<section class="card"><h2>'+(emp?'Salud de la empresa':'Salud de tus finanzas')+'</h2><div class="health">'+H.map(function(x){return '<div class="h '+x.e+'"><span class="dot"></span><b>'+esc(x.t)+'</b><p>'+esc(x.p)+'</p></div>'}).join('')+'</div>'+
@@ -337,6 +338,24 @@ function render(){
   h+='<p class="note">Orientativo: no reemplaza a un contador. Los costos fijos se aplican iguales a todos los meses.</p>';
   $('#main').innerHTML=h;
   wire(D,A); charts(D,A); decide(D,A);
+  if(emp) sinPagar();
+}
+/* Pedidos que el cliente confirmó en la web pero que no figuran pagados (no están en la planilla).
+   Si la plata entró a la cuenta (ej.: transfirió y no mandó el comprobante), se confirma acá. */
+function sinPagar(){
+  var box=$('#sinPagar'); if(!box) return;
+  box.innerHTML='<h2>Pedidos sin pago informado</h2><p class="note">Cargando…</p>';
+  run('finSinPagar',sess('empresa')).then(function(L){
+    box.innerHTML='<h2>Pedidos sin pago informado</h2><p class="note">El cliente confirmó el pedido pero no pagó por la web, así que todavía no está en la planilla ni en la cola de impresión. Si la plata ya entró a la cuenta, tocá <b>Confirmar pago</b>.</p>'+
+      '<form id="cpf" class="form" style="grid-template-columns:1fr auto;align-items:end;margin:10px 0"><div><label for="cpId">Número de pedido</label><input id="cpId" placeholder="BZ-0071" maxlength="12"></div><div><button class="btn" type="submit">Confirmar pago</button></div></form><p class="msg" id="cpMsg" hidden></p>'+
+      (L.length?'<div style="display:grid;gap:6px">'+L.map(function(x){return '<div style="display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:8px 12px"><span><b>'+esc(x.id)+'</b> · '+esc(x.nombre)+' · '+(x.fecha?esc(x.fecha.slice(8,10)+'/'+x.fecha.slice(5,7)):'')+'</span><span><b>'+money(x.total)+'</b> <button class="btn sm" type="button" data-cp="'+esc(x.id)+'">Confirmar pago</button></span></div>'}).join('')+'</div>'
+        :'<p class="note">No hay pedidos esperando pago.</p>');
+    var go=function(id){ if(!id) return; if(!confirm('¿Confirmás que el pago del pedido '+id+' ya entró a la cuenta? Va a pasar a la planilla y a la cola de impresión.')) return;
+      var m=$('#cpMsg'); m.hidden=false; m.className='msg'; m.textContent='Confirmando '+id+'…';
+      run('finConfirmarPago',sess('empresa'),id).then(function(r){ m.className='msg ok'; m.textContent='Listo: '+r.id+' ('+money(r.total)+') quedó pagado y entró a la planilla.'; setTimeout(sinPagar,1500) }).catch(function(e){ m.className='msg bad'; m.textContent=e.message }) };
+    $('#cpf').addEventListener('submit',function(e){e.preventDefault(); go($('#cpId').value.trim().toUpperCase())});
+    $$('[data-cp]',box).forEach(function(b){b.addEventListener('click',function(){go(b.dataset.cp)})});
+  }).catch(function(e){ box.innerHTML='<h2>Pedidos sin pago informado</h2><p class="msg bad">'+esc(e.message)+'</p>' });
 }
 function kpi(t,v,s,cls){return '<div class="kpi '+(cls||'')+'"><small>'+esc(t)+'</small><b>'+esc(v)+'</b><span>'+esc(s)+'</span></div>'}
 
